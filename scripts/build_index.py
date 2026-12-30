@@ -60,12 +60,7 @@ def now_iso():
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
 
 
-def discover_categories(wiki_dir):
-    root = Path(wiki_dir)
-    return [
-        path.name for path in sorted(root.iterdir(), key=lambda item: item.name.casefold())
-        if path.is_dir() and not path.name.startswith(".") and not path.name.startswith("~$")
-    ] if root.is_dir() else []
+from lib.tree import discover_categories, indexed_categories, category_path, visible
 
 
 def semantic_fingerprint(card_rows):
@@ -94,12 +89,12 @@ def changed_items(baseline, current):
 
 
 def scan_category(wiki_dir, category, write_descriptions=True):
-    directory = Path(wiki_dir) / category
+    directory = Path(wiki_dir) / category_path(wiki_dir, category)
     rows = []
     card_writes = []
     manifest = []
     for path in sorted(directory.glob("*.md"), key=lambda item: item.name.casefold()):
-        if not is_knowledge_card(path):
+        if not visible(path) or not is_knowledge_card(path):
             continue
         stat = path.stat()
         manifest.append([path.name, stat.st_size, stat.st_mtime_ns])
@@ -280,6 +275,7 @@ def merge_legacy_manual(category_dir, category):
 
 
 def mark_description(paths, config, category, check_only=False):
+    category_path(paths["wiki"], category)
     meta = load_metadata(paths)
     rows, _writes, manifest = scan_category(paths["wiki"], category, write_descriptions=False)
     state = meta.setdefault("categories", {}).setdefault(category, {})
@@ -311,7 +307,7 @@ def build(paths, config, category=None, check_only=False, confirm_removals=False
         old_published = set()
         if old_index.is_file():
             old_content = old_index.read_text(encoding="utf-8-sig")
-            old_published = set(re.findall(r"^- \[\[([^/]+)/", paired_block(old_content, BASE), re.MULTILINE))
+            old_published = indexed_categories(paired_block(old_content, BASE))
         meta["published_categories"] = sorted(old_published or set(categories), key=str.casefold)
         meta["categories"] = {
             key: value for key, value in meta.get("categories", {}).items()
@@ -347,10 +343,11 @@ def build(paths, config, category=None, check_only=False, confirm_removals=False
 
     total = generate_total_index(paths["wiki"], categories, pending_content)
     # Validate the generated category set before it can replace the old index.
-    generated = set(re.findall(r"^- \[\[([^/]+)/", paired_block(total, BASE), re.MULTILINE))
+    generated = indexed_categories(paired_block(total, BASE))
     if generated != set(categories):
         raise AlayaError("Generated total-index categories do not match disk categories")
     writes.append((paths["wiki"] / "index.md", total))
+    meta["categories"] = {k:v for k,v in meta["categories"].items() if k in categories}
     meta["published_categories"] = categories
     meta["last_build"] = now_iso()
     meta["stale_descriptions"] = due_categories(meta, config)

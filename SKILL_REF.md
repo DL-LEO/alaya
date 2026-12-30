@@ -20,7 +20,7 @@
 
 读取兼容不等于静默改写。用户文件只有通过向导显式迁移才更新，并先备份。配置迁移使用 `--migrate-config/--apply-migration`；旧 `ambient.json` 的长期偏好与未解问题使用 `--migrate-shared-memory/--apply-shared-memory-migration`，迁入 `shared/profile.json`、`shared/state.json` 和 `shared/history.json`。
 
-统一语言由顶层 `language` 和 `persona.language_mode=global` 控制。默认休眠周期由 `knowledge.cold_after_days_default=90` 控制，运行时反推每日衰减率：
+统一语言由顶层 `language` 和 `persona.language_mode=global` 控制。三个开关默认关闭。启用时间衰减后，周期由 `knowledge.cold_after_days_default=90` 控制，运行时反推每日衰减率：
 
 $$d=\left(\frac{s_{sleep}}{s_{wake}}\right)^{1/T}$$
 
@@ -95,7 +95,7 @@ python scripts/perfume.py --level group --kb-root <目录> --payload-file payloa
 5. 获取导入锁，串行复制原文并校验哈希；
 6. 原子写卡片；
 7. 重扫类别并发布完整总索引；
-8. 提醒类别描述策略并运行到期熏习。
+8. 提醒类别描述策略并仅在启用衰减后运行到期熏习。
 
 `source_file` 只指向 `raw/` 中已验证副本，`source_path` 只指向未复制的外部原路径。
 

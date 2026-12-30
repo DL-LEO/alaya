@@ -1,5 +1,5 @@
 {
-  "version": "3.1.0",
+  "version": "3.2.0",
   "name": "Alaya",
   "name_zh": "识海",
   "enabled": true,
@@ -8,6 +8,9 @@
   "bi_enabled": true,
   "knowledge": {
     "version": "3.0.0",
+    "boost_enabled": false,
+    "decay_enabled": false,
+    "sleep_enabled": false,
     "top_k": 3,
     "min_pool": 10,
     "cold_after_days_default": 90,

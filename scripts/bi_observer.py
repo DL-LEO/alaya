@@ -162,6 +162,8 @@ def observe_knowledge(paths, config):
             strength = float(strength_value)
         except (TypeError, ValueError):
             strength = None
+        if not knowledge_cfg.get("sleep_enabled") or category.split("/")[0].casefold() == "personal-memory":
+            continue
         if strength is not None and strength <= sleep_threshold:
             dormant.append("%s/%s" % (category, name))
         elif activated and (date.today() - activated).days >= warning_days:
@@ -254,7 +256,7 @@ def observe_system(paths, config):
             "The total knowledge index is missing.", severity="high", action="Build the index.",
         ))
     last = _parse_date(read_json(paths["config"], default={}).get("last_xunxi_time"))
-    if not last or (date.today() - last).days > int(config.get("maintenance", {}).get("auto_xunxi_interval_days", 1)):
+    if config["knowledge"].get("decay_enabled") and (not last or (date.today() - last).days > int(config.get("maintenance", {}).get("auto_xunxi_interval_days", 1))):
         values.append(observation(
             "system_maintenance", "xunxi_due", "knowledge",
             "Knowledge strength settlement is due.", severity="warning", action="Run xunxi at the next stable Alaya entry.",
@@ -262,7 +264,7 @@ def observe_system(paths, config):
     knowledge = read_json(paths["config"], default={}).get("knowledge", {})
     sleep_count = int(knowledge.get("sleep_counter", 0))
     notify_at = int(config.get("knowledge", {}).get("sleep_notification_threshold", 30))
-    if sleep_count >= notify_at:
+    if knowledge.get("sleep_enabled") and sleep_count >= notify_at:
         values.append(observation(
             "system_maintenance", "sleep_notification", "knowledge",
             "%d cards have crossed the sleep threshold since the counter was last cleared." % sleep_count,

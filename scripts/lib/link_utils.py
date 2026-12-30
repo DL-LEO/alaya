@@ -11,13 +11,9 @@ WIKILINK_RE = re.compile(r"\[\[([^\]]+?)\]\]")
 
 
 def markdown_files(wiki_dir):
-    root = Path(wiki_dir)
-    return [
-        path for path in sorted(root.rglob("*.md"), key=lambda item: str(item).casefold())
-        if not any(part.startswith(".") for part in path.relative_to(root).parts)
-        and not path.name.startswith("~$")
-        and not path.name.lower().endswith((".bak.md", ".tmp.md"))
-    ]
+    from lib.tree import walk
+    return [p for _, pages, _ in walk(wiki_dir) for p in pages
+            if (get_field((read_frontmatter(p) or ("", ""))[1], "sensitivity") or "").casefold() != "private"]
 
 
 def build_link_index(wiki_dir):

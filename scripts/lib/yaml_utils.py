@@ -158,7 +158,7 @@ def is_category_file(fname):
 
 
 def category_file_for(cat_slug):
-    return "%s_category.md" % cat_slug
+    return "%s_category.md" % Path(cat_slug).name
 
 
 def is_knowledge_card(path_or_name):
@@ -172,8 +172,12 @@ def is_knowledge_card(path_or_name):
     if any(lower.endswith(suffix) for suffix in BACKUP_SUFFIXES):
         return False
     if path.is_file():
+        from lib.tree import linked
+        if linked(path):
+            return False
         try:
-            return read_frontmatter(path) is not None
+            result = read_frontmatter(path)
+            return bool(result and (get_field(result[1], "sensitivity") or "").casefold() != "private")
         except (OSError, UnicodeError):
             return False
     return True
@@ -184,12 +188,10 @@ def get_all_cards(wiki_dir):
     cards = []
     if not root.is_dir():
         return cards
-    for category in sorted(root.iterdir(), key=lambda item: item.name.casefold()):
-        if not category.is_dir() or category.name.startswith("."):
-            continue
-        for path in sorted(category.glob("*.md"), key=lambda item: item.name.casefold()):
-            if is_knowledge_card(path):
-                cards.append((category.name, path.stem, str(path)))
+    from lib.tree import walk
+    for category, pages, _ in walk(root):
+        if category:
+            cards.extend((category, p.stem, str(p)) for p in pages if is_knowledge_card(p))
     return cards
 
 

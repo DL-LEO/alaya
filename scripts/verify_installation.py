@@ -58,6 +58,8 @@ def verify(root, single_file=False):
         "scripts/lib/runtime.py",
         "scripts/lib/yaml_utils.py",
         "scripts/lib/index_utils.py",
+        "scripts/lib/tree.py",
+        "scripts/knowledge.py",
         "scripts/lib/link_utils.py",
         "scripts/lib/import_engine.py",
         "scripts/lib/format_converter.py",

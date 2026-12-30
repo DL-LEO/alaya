@@ -64,6 +64,8 @@ def resolve_kb_root(explicit=None, require=True, cwd=None):
     if explicit:
         candidates.append(Path(explicit).expanduser())
 
+    if explicit and not _looks_like_kb(candidates[0]) and require:
+        raise AlayaError("Invalid explicit knowledge root")
     pfile = pointer_path()
     if pfile.is_file():
         try:
@@ -209,6 +211,9 @@ def load_effective_config(kb_root=None, user_config_path=None, defaults_path=Non
         raise ConfigError("activation_mode must be contextual or always")
 
     knowledge = effective.setdefault("knowledge", {})
+    for key in ("boost_enabled", "decay_enabled", "sleep_enabled"):
+        if not isinstance(knowledge.get(key), bool):
+            raise ConfigError("knowledge.%s must be boolean" % key)
     cold_days = _positive_int(
         knowledge.get("cold_after_days_default", 90),
         "knowledge.cold_after_days_default",
@@ -334,6 +339,16 @@ def process_running(pid):
     if not pid:
         return False
     try:
+        if os.name == "nt":
+            # os.kill with a non-console signal terminates a process on Windows.
+            import ctypes
+            kernel = ctypes.WinDLL("kernel32", use_last_error=True)
+            kernel.OpenProcess.restype = ctypes.c_void_p
+            handle = kernel.OpenProcess(0x1000, False, int(pid))
+            if not handle:
+                return ctypes.get_last_error() == 5
+            kernel.CloseHandle(ctypes.c_void_p(handle))
+            return True
         os.kill(int(pid), 0)
         return True
     except (OSError, ValueError):

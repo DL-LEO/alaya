@@ -95,7 +95,8 @@ def publish_card(card_path, category, kb_root, copy_raw=False, dry_run=False):
     content, yaml_str, dash = result
     body = content[dash + 3:].lstrip("\r\n")
     paths = knowledge_paths(kb_root)
-    category_slug = slugify(category)
+    from lib.tree import category_path
+    category_slug = category_path(paths["wiki"], category, normalize=True)
 
     original_value = get_field(yaml_str, "source_path") or get_field(yaml_str, "source_pdf")
     original = _resolve_original(original_value, source_card, paths["root"])

@@ -44,15 +44,7 @@ def add(findings, severity, code, message, path=None):
     findings.append(item)
 
 
-def disk_categories(wiki):
-    return [
-        path.name for path in wiki.iterdir()
-        if path.is_dir() and not path.name.startswith(".") and not path.name.startswith("~$")
-    ] if wiki.is_dir() else []
-
-
-def index_categories(index_content):
-    return set(re.findall(r"^- \[\[([^/]+)/", index_content, re.MULTILINE))
+from lib.tree import discover_categories as disk_categories, indexed_categories as index_categories
 
 
 def check_structure(paths, findings, stats):
@@ -121,14 +113,17 @@ def check_structure(paths, findings, stats):
                 description_encoding += 1
             elif issue == "content":
                 description_content += 1
-            source_file = get_field(yaml_str, "source_file")
-            if source_file:
-                if re.match(r"^https?://", source_file, re.IGNORECASE):
-                    add(findings, "info", "legacy_source_url_field", "URL is stored in legacy source_file; keep readable and migrate when edited", card)
+            for field in ("source_file", "source_pdf", "source_path"):
+                raw = get_field(yaml_str, field)
+                if not raw or re.match(r"^https?://", raw, re.I):
                     continue
-                source_path = Path(source_file)
-                target = source_path if source_path.is_absolute() else paths["root"] / source_path
-                if not target.exists():
+                target = Path(raw)
+                if raw.startswith(("//", "\\\\")):
+                    stats["network_paths_skipped"] = stats.get("network_paths_skipped", 0) + 1
+                    continue
+                if not (paths["root"] / target).is_file():
+                    key = "broken_" + field
+                    stats[key] = stats.get(key, 0) + 1
                     source_broken += 1
     stats["cards"] = card_count
     stats["cards_missing_description"] = missing_description
@@ -142,7 +137,7 @@ def check_structure(paths, findings, stats):
     if description_content:
         add(findings, "warning", "description_content", "%d descriptions contain placeholder or damaged text and need content review" % description_content)
     if source_broken:
-        add(findings, "warning", "broken_source_files", "%d source_file paths do not exist" % source_broken)
+        add(findings, "warning", "broken_source_files", "%d source references do not resolve" % source_broken)
 
 
 def check_personas(paths, config, findings, stats):

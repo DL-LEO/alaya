@@ -217,6 +217,9 @@ def _date_value(value):
 
 
 def run_xunxi(paths, config, force=False):
+    if not config["knowledge"].get("decay_enabled"):
+        print("Knowledge decay disabled. All dates unchanged.")
+        return False
     raw_config = read_json(paths["config"], default={}) or {}
     last = _date_value(raw_config.get("last_xunxi_time"))
     today = date.today()
@@ -224,7 +227,8 @@ def run_xunxi(paths, config, force=False):
     if last is not None and (today - last).days < interval:
         print("Xunxi already settled for the current interval.")
         return False
-    days = max(1, (today - last).days) if last else 1
+    last = max(last or today, _date_value(config["knowledge"].get("decay_since")) or today)
+    days = max(0, (today - last).days)
     with FileLock(paths["alaya"] / ".xunxi.lock", stale_seconds=1800):
         card_writes, total, decayed, slept = plan_decay_all(
             str(paths["wiki"]), config.get("knowledge", {}), today

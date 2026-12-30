@@ -49,6 +49,8 @@ python scripts/fix_links.py --kb-root <目录> --apply
 
 ## 熏习
 
+三项默认关闭。运行 `python scripts/knowledge.py --kb-root <目录>` 查看开关、总数、实际激活数与历史低强度数。用 `--set boost on` 开启增强，`--set decay on` 开启衰减，`--set sleep on` 开启休眠。关闭时将 on 改为 off。全量激活用 `--activate-all`，不会重写卡片。以下两个命令仅在启用衰减时结算。
+
 ```bash
 python scripts/perfume.py --level 3 --kb-root <目录>
 python scripts/perfume.py --level 2 --kb-root <目录>
@@ -56,7 +58,7 @@ python scripts/perfume.py --level 2 --kb-root <目录>
 
 `level 3（到期检查）` 可稳定搭便车在每次回答提交、导入完成和群组汇总之后；同一维护周期自动去重。`level 2（立即维护）` 用于用户明确要求。
 
-默认参数让普通知识卡从强度 `0.5` 约 90 天衰减到休眠阈值 `0.1`。算法只保留一个主周期参数，衰减率和半衰期由它推导。卡片只有显式设置非旧默认值的专用半衰期时才覆盖全局策略。首次升级只写当天基线，不补扣历史。
+启用衰减后，默认参数让普通知识卡从强度 `0.5` 约 90 天衰减到休眠阈值 `0.1`。算法只保留一个主周期参数，衰减率和半衰期由它推导。卡片只有显式设置非旧默认值的专用半衰期时才覆盖全局策略。首次升级只写当天基线，不补扣历史。
 
 ## 安装与单文件包
 

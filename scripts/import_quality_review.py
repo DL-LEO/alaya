@@ -63,7 +63,8 @@ def review_card(path, root):
 
 
 def review_category(paths, category, verbose=False):
-    directory = paths["wiki"] / category
+    from lib.tree import category_path
+    directory = paths["wiki"] / category_path(paths["wiki"], category)
     if not directory.is_dir():
         raise AlayaError("Category directory does not exist: %s" % directory)
     cards = [path for path in sorted(directory.glob("*.md")) if is_knowledge_card(path)]

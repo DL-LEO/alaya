@@ -97,8 +97,12 @@ def _raw_target(raw_dir, source, source_hash, reserved):
 
 def plan_import(paths, source, category, copy_raw, parallel=False, workers=4, max_chars=None):
     """Build a complete plan.  It performs no directory creation or write."""
+    from lib.runtime import is_within
     files = collect_files(source)
-    category_slug = slugify(category)
+    if any(is_within(f, paths["raw"]/"personal-memory") for f in files):
+        raise AlayaError("Memory archives must not enter the knowledge importer")
+    from lib.tree import category_path
+    category_slug = category_path(paths["wiki"], category, normalize=True)
     category_dir = paths["wiki"] / category_slug
     reserved_cards = {}
     reserved_hashes = {}
@@ -190,7 +194,7 @@ def _extract_candidate(item, paths, category, copy_raw, max_chars=None):
     if links:
         body += "\n## Related knowledge\n\n"
         for related_category, name, _context in links:
-            body += "- [[../%s/%s]]\n" % (related_category, name)
+            body += "- [[%s/%s]]\n" % (related_category, name)
     frontmatter = [
         "---",
         "title: %s" % yaml_quote(source.stem),
@@ -216,7 +220,11 @@ def apply_import_plan(paths, plan):
     unsupported = [item for item in plan["items"] if item["action"] in ("llm_required", "pdf_dependency_required")]
     if unsupported:
         raise AlayaError("Plan contains items requiring LLM handling or the optional PDF dependency")
+    from lib.tree import category_path
+    parent = paths["wiki"] / category_path(paths["wiki"], plan["category"])
     for item in actionable:
+        if Path(item["target"]).parent != parent:
+            raise AlayaError("Import target outside category")
         if not _plan_still_valid(item):
             raise AlayaError("Import plan is stale; target appeared after preview: %s" % item["target"])
 

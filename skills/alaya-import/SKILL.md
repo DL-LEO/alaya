@@ -72,7 +72,7 @@ python scripts/post_process.py <知识卡.md> --category <类别> --copy-raw no 
 2. 类别索引与总索引同步发布；总索引必须包含磁盘上全部有效类别，而不是只剩本次类别。
 3. 每次提醒用户二选一：“现在让智能体更新类别描述，还是等待累计到阈值后再更新？”
 4. 自动提醒阈值为类别内容发生变化后最多 3 天；达到自适应数量阈值也可提前提醒。普通类别不限制一次最多处理三个。
-5. 顺带运行一次到期熏习检查：`python scripts/perfume.py --level 3 --kb-root <目录>`。
+5. 只在开启时间衰减后运行到期检查：`python scripts/perfume.py --level 3 --kb-root <目录>`。
 
 ## 质量检查
 
