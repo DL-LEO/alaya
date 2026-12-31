@@ -28,6 +28,15 @@ from lib.yaml_utils import (
 SUPPORTED = {"markdown", "text", "pdf"}
 
 
+def check_knowledge_source(root, source):
+    from lib.runtime import is_within
+    path = Path(source).expanduser().resolve()
+    for base in (root, root/"raw", root/"wiki"):
+        reserved = base/"personal-memory"
+        if is_within(path, reserved) or (path.is_dir() and reserved.exists() and is_within(reserved, path)):
+            raise AlayaError("Personal memory cannot be used as a knowledge source")
+
+
 def collect_files(source):
     source = Path(source).expanduser().resolve()
     if source.is_file():
@@ -97,10 +106,10 @@ def _raw_target(raw_dir, source, source_hash, reserved):
 
 def plan_import(paths, source, category, copy_raw, parallel=False, workers=4, max_chars=None):
     """Build a complete plan.  It performs no directory creation or write."""
-    from lib.runtime import is_within
+    check_knowledge_source(paths["root"], source)
     files = collect_files(source)
-    if any(is_within(f, paths["raw"]/"personal-memory") for f in files):
-        raise AlayaError("Memory archives must not enter the knowledge importer")
+    for file in files:
+        check_knowledge_source(paths["root"], file)
     from lib.tree import category_path
     category_slug = category_path(paths["wiki"], category, normalize=True)
     category_dir = paths["wiki"] / category_slug
@@ -223,6 +232,7 @@ def apply_import_plan(paths, plan):
     from lib.tree import category_path
     parent = paths["wiki"] / category_path(paths["wiki"], plan["category"])
     for item in actionable:
+        check_knowledge_source(paths["root"], item["source"])
         if Path(item["target"]).parent != parent:
             raise AlayaError("Import target outside category")
         if not _plan_still_valid(item):

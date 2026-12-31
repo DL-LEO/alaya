@@ -284,7 +284,7 @@ def initialize(args):
     paths = knowledge_paths(root)
 
     existing = paths["config"].exists()
-    for key in ("root", "alaya", "wiki", "raw", "memory", "manas"):
+    for key in ("root", "alaya", "wiki", "raw", "memory", "manas", "personal"):
         paths[key].mkdir(parents=True, exist_ok=True)
     (paths["memory"] / "shared" / "topics").mkdir(parents=True, exist_ok=True)
 

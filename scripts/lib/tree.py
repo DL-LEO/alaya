@@ -15,9 +15,7 @@ def visible(p):
 
 def allowed(parts):
     key = tuple(x.casefold() for x in parts)
-    return not set(key).intersection({"assets", "_data", "raw"}) and key[:2] not in {
-        ("personal-memory", "life"), ("personal-memory", "private"),
-        ("personal-memory", "inbox"), ("personal-memory", "conversations")}
+    return not set(key).intersection({"assets", "_data", "raw"}) and key[:1] != ("personal-memory",)
 
 
 def walk(root):

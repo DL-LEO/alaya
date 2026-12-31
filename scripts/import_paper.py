@@ -9,6 +9,7 @@ from pathlib import Path
 from urllib.parse import urlparse
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from lib.import_engine import check_knowledge_source
 from batch_import import main as batch_main  # noqa: E402
 from lib.format_converter import detect_format, extract_metadata, extract_text, pdf_available  # noqa: E402
 from lib.runtime import AlayaError, load_effective_config, resolve_kb_root  # noqa: E402
@@ -41,6 +42,7 @@ def info(args):
     if not path.is_file():
         raise AlayaError("Source file does not exist: %s" % path)
     root = resolve_kb_root(args.kb_root)
+    check_knowledge_source(root, path)
     config = load_effective_config(root)
     limit = int(config.get("import", {}).get("max_chars_for_extraction", 8000))
     fmt = detect_format(str(path))

@@ -112,8 +112,37 @@ class Release(unittest.TestCase):
         (p/"work.md").write_bytes(self.card.read_bytes())
         configure(self.p,dict.fromkeys(SWITCHES,True))
         k=self.cfg()["knowledge"]
-        self.assertTrue(list(scan(self.w,k,"personal-memory"))[0][1]["active"])
+        self.assertEqual(list(scan(self.w,k,"personal-memory")),[])
         self.assertEqual(plan_boost_cards(self.w,[p/"work.md"],k,date.today(),"a")[0],[])
+
+    def test_separate_personal_tree(self):
+        from import_paper import info, parse_args
+        p=self.p["personal"]/"cards"/"preferences"
+        p.mkdir(parents=True)
+        test=p/"example.md"
+        test.write_bytes(self.card.read_bytes())
+        self.assertEqual(len(list(scan(self.w,self.cfg()["knowledge"]))),1)
+        self.assertEqual(plan_boost_cards(self.w,[test],self.cfg()["knowledge"],date.today(),"a")[0],[])
+        for source in [test,p,self.root]:
+            with self.assertRaises(AlayaError):
+                plan_import(self.p,source,"Docs",True)
+        with self.assertRaises(AlayaError):
+            info(parse_args([str(test),"--kb-root",str(self.root)]))
+        with self.assertRaises(AlayaError):
+            category_path(self.w,"personal-memory/preferences")
+
+    def test_public_filter(self):
+        from unittest.mock import patch
+        from knowledge import public_matches
+        base=dict(domain="preferences",scope="global",content="sample",
+                  evidence=["example"],sensitivity="normal",source_ref="hidden")
+        rows=[base,dict(base,scope="other"),dict(base,domain="life"),dict(base,sensitivity="private")]
+        with patch("pathlib.Path.is_file",return_value=True),patch("knowledge.subprocess.run") as run:
+            run.return_value.stdout=json.dumps(rows)
+            out=public_matches(self.root,"test","--private",10)
+            self.assertEqual(len(out),1)
+            self.assertNotIn("source_ref",out[0])
+            self.assertIn("--query=--private",run.call_args.args[0])
 
     def test_sources(self):
         self.card.write_text("---\nsource_file: a\nsource_pdf: b\nsource_path: c\n---\nX")

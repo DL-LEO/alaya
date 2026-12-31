@@ -107,6 +107,7 @@ def knowledge_paths(root):
         "alaya": root / "alaya",
         "wiki": root / "wiki",
         "raw": root / "raw",
+        "personal": root / "personal-memory",
         "memory": root / "alaya" / "memory",
         "manas": root / "alaya" / "manas",
         "config": root / "alaya" / "config.json",
