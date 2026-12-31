@@ -7,7 +7,7 @@
 1. 命令行 `--kb-root`；
 2. `ALAYA_PATH_FILE` 指定的路径指针；
 3. 用户主目录 `.alaya_path`；
-4. 当前目录本身就是含 `alaya/config.json` 的知识库。
+4. 当前目录本身就是含 `alaya-roles-config/config.json` 的知识库。
 
 不能回退到技能安装目录。标准子目录为 `alaya`、`wiki`、`raw`。
 
@@ -34,7 +34,7 @@ $$d=\left(\frac{s_{sleep}}{s_{wake}}\right)^{1/T}$$
 {
   "turn_id": "2026-08-08T10:00:00Z-001",
   "persona": "feynman",
-  "cards_cited": ["wiki/physics/card.md"],
+  "cards_cited": ["wiki-knowledge/physics/card.md"],
   "tags": ["physics"],
   "mood": "focused",
   "history": {"summary": "用户在比较两个物理解释。"},
@@ -97,7 +97,7 @@ python scripts/perfume.py --level group --kb-root <目录> --payload-file payloa
 7. 重扫类别并发布完整总索引；
 8. 提醒类别描述策略并仅在启用衰减后运行到期熏习。
 
-`source_file` 只指向 `raw/` 中已验证副本，`source_path` 只指向未复制的外部原路径。
+`source_file` 只指向 `raw-materials/` 中已验证副本，`source_path` 只指向未复制的外部原路径。
 
 ## 索引状态
 

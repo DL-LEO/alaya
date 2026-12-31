@@ -56,7 +56,7 @@ def check_structure(paths, findings, stats):
     stats["categories"] = len(categories)
     index_path = paths["wiki"] / "index.md"
     if not index_path.is_file():
-        add(findings, "error", "missing_total_index", "wiki/index.md is missing", index_path)
+        add(findings, "error", "missing_total_index", "Knowledge index is missing", index_path)
         indexed = set()
     else:
         content = index_path.read_text(encoding="utf-8-sig", errors="replace")
@@ -189,7 +189,7 @@ def check_memory(paths, findings, stats):
     root_bi = paths["alaya"] / "bi_notes.json"
     misplaced_bi = paths["memory"] / "bi_notes.json"
     if misplaced_bi.exists():
-        add(findings, "warning", "misplaced_bi_notes", "BI observations belong at alaya/bi_notes.json", misplaced_bi)
+        add(findings, "warning", "misplaced_bi_notes", "BI observations belong at %s" % root_bi, misplaced_bi)
     if root_bi.exists() and read_json(root_bi, default=None) is None:
         add(findings, "error", "invalid_bi_notes", "BI notes JSON is invalid", root_bi)
 

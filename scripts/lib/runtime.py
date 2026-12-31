@@ -54,8 +54,20 @@ def pointer_path():
     return Path.home() / POINTER_NAME
 
 
+LAYOUT = ("alaya-roles-config", "wiki-knowledge", "raw-materials")
+LEGACY_LAYOUT = ("alaya", "wiki", "raw")
+
+
 def _looks_like_kb(path):
-    return (path / "alaya" / "config.json").is_file()
+    return any((path / name / "config.json").is_file() for name in (LAYOUT[0], LEGACY_LAYOUT[0]))
+
+
+def layout(root):
+    current, legacy = (any((root / part).exists() for part in group)
+                       for group in (LAYOUT, LEGACY_LAYOUT))
+    if current and legacy:
+        raise AlayaError("Mixed knowledge directories. Reconcile old and new folders before continuing.")
+    return LEGACY_LAYOUT if legacy else LAYOUT
 
 
 def resolve_kb_root(explicit=None, require=True, cwd=None):
@@ -102,15 +114,16 @@ def resolve_kb_root(explicit=None, require=True, cwd=None):
 
 def knowledge_paths(root):
     root = Path(root).resolve()
+    roles, wiki, raw = layout(root)
     return {
         "root": root,
-        "alaya": root / "alaya",
-        "wiki": root / "wiki",
-        "raw": root / "raw",
+        "alaya": root / roles,
+        "wiki": root / wiki,
+        "raw": root / raw,
         "personal": root / "personal-memory",
-        "memory": root / "alaya" / "memory",
-        "manas": root / "alaya" / "manas",
-        "config": root / "alaya" / "config.json",
+        "memory": root / roles / "memory",
+        "manas": root / roles / "manas",
+        "config": root / roles / "config.json",
     }
 
 

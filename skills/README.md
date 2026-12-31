@@ -12,9 +12,9 @@
 
 所有子技能共同遵守：
 
-- 技能可更新，用户的 `alaya/wiki/raw` 不覆盖。
+- 技能可更新，用户的 `alaya-roles-config、wiki-knowledge、raw-materials、personal-memory` 不覆盖。
 - `--kb-root` 指向知识库根目录，不指向技能目录。
 - 写入前先完整验证；检查默认只读。
-- 每次导入单独询问是否复制原文到 `raw/`。
+- 每次导入单独询问是否复制原文到 `raw-materials/`。
 - 每次角色回答和群组汇总完成后固定提交，使用唯一事件标识保证重试不重复。
-- BI 观察位于 `alaya/bi_state.json` 与 `alaya/bi_notes.json`；共享角色记忆位于 `alaya/memory/shared/`，两者不能混用。
+- BI 观察位于 `alaya-roles-config/bi_state.json` 与 `alaya-roles-config/bi_notes.json`；共享角色记忆位于 `alaya-roles-config/memory/shared/`，两者不能混用。

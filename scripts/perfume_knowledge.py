@@ -25,8 +25,9 @@ def _as_date(value):
 
 def _read_card(wiki_dir, card_path):
     candidate = Path(card_path)
-    if str(card_path).startswith(("wiki/", "wiki\\")):
-        candidate = Path(wiki_dir).parent / card_path
+    parts = str(card_path).replace("\\", "/").split("/", 1)
+    if len(parts) == 2 and parts[0] in ("wiki", "wiki-knowledge"):
+        candidate = Path(wiki_dir) / parts[1]
     elif not candidate.is_absolute():
         direct = Path(wiki_dir) / candidate
         candidate = direct if direct.is_file() else Path(find_card(wiki_dir, candidate.stem) or "")

@@ -48,7 +48,7 @@ updated: {date}
 ## 原始文件 / Original File
 [📄 打开原始文件 / Open original file](file:///{file_path})
 
-Save to: wiki/{{category}}/{{slug}}.md
+Save to: wiki-knowledge/{{category}}/{{slug}}.md
 Then run: python scripts/build_index.py --category {{category}}
 """
 

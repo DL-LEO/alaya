@@ -1,6 +1,10 @@
 # Alaya（识海）技能说明书
 
-## 3.3.0 版本使用说明
+## 3.4.0 版本使用说明
+
+新库使用 `alaya-roles-config/`（识海角色与配置）、`wiki-knowledge/`（知识卡片）、`raw-materials/`（原始资料）及 `personal-memory/`（个人记忆）。完整旧库沿用原有三目录，禁止新旧混用。检测到混用时先停写，禁止自动合并。
+
+跨机升级前备份旧库和未提交改动，先更新技能，再同步数据。原始资料不随仓库下发，在本机将旧 raw 目录重命名为 raw-materials。使用附件联接的设备需把 wiki-knowledge/raw-materials 指向库根的 raw-materials，并检查附件可打开。不要让新旧资料目录同时存在。
 
 支持多级目录，如 `人物/学者/示例`。父层与子层都可保留卡片。跳过隐藏目录、文件联接、附件、原文与私密目录。升级技能不会自动移动卡片。
 知识增强、时间衰减和休眠默认全部关闭。所有旧卡立即参与检索，原始强度仅作历史记录。下文涉及强度或休眠的说明只在开启相应功能后适用。个人记忆不随时间降权。
@@ -14,14 +18,14 @@
 
 对现有库先执行安装检查和只读审计。仅当任务涉及本人偏好或决策时，调用同级的 `$personal_memory`（个人记忆）技能，以公开台账的实时查询为准。联合检索示例为 `python scripts/knowledge.py --kb-root <库目录> --query <关键词> --personal-scope <项目范围>`。只查全局用 global（全局）。普通知识查询不访问个人记忆。联合结果单独列出，不计入知识卡数量。不要将个人记忆复制进知识索引、角色档案或原文目录。
 
-联合检索需要在同一技能目录安装个人记忆库 1.1.0 及其依赖。用户数据仓库应忽略 `/personal-memory/` 和旧版 `/wiki/personal-memory/`。升级前如有旧版台账，请按个人记忆库说明离线备份和迁移。
+联合检索需要在同一技能目录安装个人记忆库 1.2.0 及其依赖。用户数据仓库应忽略 `/personal-memory/` 和旧版 `/wiki/personal-memory/`。升级前如有旧版台账，请按个人记忆库说明离线备份和迁移。
 
 > 纯 Markdown + JSON，无向量库、无 embedding、无 API Key。
 
 | 项目 | 内容 |
 |---|---|
 | 中文名 / 英文名 | 识海 / Alaya（Personified Multi-Role Knowledge Memory System） |
-| 当前版本 | 3.3.0（配置项：knowledge 3.0.0、memory 2.0.0、persona 2.0.0、import 2.0.0、maintenance 2.0.0） |
+| 当前版本 | 3.4.0（配置项：knowledge 3.0.0、memory 2.0.0、persona 2.0.0、import 2.0.0、maintenance 2.0.0） |
 | 开源协议 | Apache-2.0 |
 | 实现语言 | Python（核心功能仅依赖标准库） |
 | 技能安装目录 | 例：`C:\Users\sjlia\.workbuddy\skills\alaya` |
@@ -92,7 +96,7 @@
    │
    ▼
 ① 阿赖耶识（种子库）
-   · wiki/index.md → {类别}_category.md → 卡片内容
+   · wiki-knowledge/index.md → {类别}_category.md → 卡片内容
    · 问题驱动检索：把问题匹配到相关类别（不涉及角色）
    · 这是「识」：原始的、未分化的知识
    │
@@ -120,7 +124,7 @@
 
 ### （一）双区分离：技能与用户数据彻底分开
 
-这是当前实现的第一原则：技能是程序，知识库是用户资产。技能可下载、覆盖、升级；`alaya/ wiki/ raw/ personal-memory/` 四个目录由用户拥有，升级绝不覆盖。
+这是当前实现的第一原则：技能是程序，知识库是用户资产。技能可下载、覆盖、升级；`alaya-roles-config/ wiki-knowledge/ raw-materials/ personal-memory/` 四个目录由用户拥有，升级绝不覆盖。
 
 ```text
 技能安装目录（可下载、可覆盖升级）
@@ -132,13 +136,13 @@
 └─ templates/        卡片与角色模板
 
 用户知识库（用户拥有，升级不覆盖）
-├─ alaya/            识海角色与配置、角色记忆、观察记录
-├─ wiki/             类别目录、知识卡、总索引与类别索引
-├─ raw/              论文原文等知识来源
+├─ alaya-roles-config/            识海角色与配置、角色记忆、观察记录
+├─ wiki-knowledge/             类别目录、知识卡、总索引与类别索引
+├─ raw-materials/              论文原文等知识来源
 └─ personal-memory/  独立个人记忆库，由个人记忆技能管理
 ```
 
-知识库根目录解析优先级：命令行 `--kb-root` > 环境变量 `ALAYA_PATH_FILE` > 用户主目录 `.alaya_path` > 当前目录本身含 `alaya/config.json`。**永不允许回退到技能安装目录**，避免把程序目录当数据仓库。
+知识库根目录解析优先级：命令行 `--kb-root` > 环境变量 `ALAYA_PATH_FILE` > 用户主目录 `.alaya_path` > 当前目录本身含 `alaya-roles-config/config.json`。**永不允许回退到技能安装目录**，避免把程序目录当数据仓库。
 
 ### （二）主技能 + 5 子技能
 
@@ -157,13 +161,13 @@ v3.0 把原本约 40KB 的单体技能拆成「轻量主技能 + 5 个按需加�
 ### （三）三层描述驱动知识图谱
 
 ```text
-Layer 1 · wiki/index.md（约 1–2KB）
+Layer 1 · wiki-knowledge/index.md（约 1–2KB）
   类别 wikilink + 描述段落；LLM 读此文件把问题与类别做语义匹配
 
-Layer 2 · wiki/{类别}/{类别}_category.md
+Layer 2 · wiki-knowledge/{类别}/{类别}_category.md
   类别头部描述 + 「## Cards」区（卡片名 + 一行描述）；构建候选池
 
-Layer 3 · wiki/{类别}/*.md
+Layer 3 · wiki-knowledge/{类别}/*.md
   知识卡本体，YAML 头含 description 字段；仅在角色选中后加载全文
 ```
 
@@ -216,7 +220,7 @@ description: "Transformer 架构通过自注意力机制实现了序列到序列
 
 固定保存时机是**每次角色回答完成后**与**每次群组汇总完成后**，不猜测「会话是否即将结束」。写入使用唯一 `turn_id` / `group_id`，重试幂等：不重复增强卡片、不重复增长好感、不重复写记忆。
 
-### （七）关键参数（`alaya/config.json`）
+### （七）关键参数（`alaya-roles-config/config.json`）
 
 | 参数 | 默认 | 含义 |
 |---|---|---|
@@ -321,10 +325,10 @@ description: "Transformer 架构通过自注意力机制实现了序列到序列
 2. 具体目录（推荐 `D:\alaya-kb`；若配合 Obsidian，可选中 vault 目录）。
 3. 是否安装内置种子角色。
 4. 是否启用「每次回答后保存简短语义记忆」（可关闭，单次也可说「这次不记」）。
-5. 是否安装示例知识（默认否，且仅空 `wiki/` 可安装）。
+5. 是否安装示例知识（默认否，且仅空 `wiki-knowledge/` 可安装）。
 6. 是否现在建立共享偏好档案（现在 / 以后 / 不要再问）。
 
-已有 `alaya/config.json` 不会被静默覆盖；需要升级配置时先 `--migrate-config` 预览，再 `--apply-migration` 应用，应用前自动备份。
+已有 `alaya-roles-config/config.json` 不会被静默覆盖；需要升级配置时先 `--migrate-config` 预览，再 `--apply-migration` 应用，应用前自动备份。
 
 ### （三）日常交互：说话就行
 

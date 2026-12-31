@@ -7,14 +7,16 @@ description: Single-file bundle of Alaya and its five subskills.
 
 Alaya 是技能程序，不是用户数据仓库。技能可以更新；用户的角色、记忆、知识卡片和原文始终保存在独立知识库中，升级技能时不得覆盖。
 
+新库使用 `alaya-roles-config/`（识海角色与配置）、`wiki-knowledge/`（知识卡片）、`raw-materials/`（原始资料）及 `personal-memory/`（个人记忆）。完整旧库沿用原有三目录，禁止新旧混用。检测到混用时先停写，禁止自动合并。
+
 ## 首次启用
 
 1. 先询问知识库放在哪个本地硬盘，Windows 推荐 `D:`，但尊重用户选择。
 2. 再询问具体目录；推荐 `D:\alaya-kb`。
 3. 说明将创建四个平级目录：
-   - `alaya/`：识海角色与配置，包含角色自身记忆。
-   - `wiki/`：用户知识卡片与索引。
-   - `raw/`：论文原文等知识来源。
+   - `alaya-roles-config/`：识海角色与配置，包含角色自身记忆。
+   - `wiki-knowledge/`：用户知识卡片与索引。
+   - `raw-materials/`：论文原文等知识来源。
    - `personal-memory/`：独立个人记忆。默认不上传，首次使用前检查数据仓库忽略规则。
 4. 执行 `python scripts/setup_wizard.py --kb-root <目录>`。自动化环境可加 `--non-interactive`。
 5. 安装内置角色前先征得同意；示例资料默认不安装。已有配置不得静默覆盖，迁移必须先预览、再确认应用。
@@ -37,13 +39,13 @@ Alaya 是技能程序，不是用户数据仓库。技能可以更新；用户�
 |---|---|---|
 | 选择、创建、复制、移除角色或群组讨论 | `alaya-persona` | 读取角色配置；回答后提交一次互动记录 |
 | 检索用户知识 | `alaya-retrieval` | 先索引后卡片；引用来源，不伪造知识图谱能力 |
-| 导入、收录、整理资料 | `alaya-import` | 先澄清模式；每次询问是否复制原文到 `raw/` |
+| 导入、收录、整理资料 | `alaya-import` | 先澄清模式；每次询问是否复制原文到 `raw-materials/` |
 | 保存、查看或忘记识海角色记忆 | `alaya-memory` | 当前状态和变化历史分开；隐私字段显式确认 |
 | 健康检查、索引、链接修复、熏习 | `alaya-maintenance` | 默认只读检查；写入动作显式执行 |
 
 ## 统一语言
 
-`alaya/config.json` 顶层 `language` 是所有角色的默认语言，`persona.language_mode` 默认为 `global（统一）`。用户说“所有角色都用中文/英文”时，只改这一处，不逐个改角色文件。只有用户明确要求角色各自使用不同语言，才切到 `individual（分别设置）`。
+`alaya-roles-config/config.json` 顶层 `language` 是所有角色的默认语言，`persona.language_mode` 默认为 `global（统一）`。用户说“所有角色都用中文/英文”时，只改这一处，不逐个改角色文件。只有用户明确要求角色各自使用不同语言，才切到 `individual（分别设置）`。
 
 ## 每次回答后的稳定提交
 
@@ -58,7 +60,7 @@ python scripts/perfume.py --level group --kb-root <目录> --payload-file <paylo
 
 同一 `turn_id/group_id` 重试必须幂等，不得重复增强知识卡、重复增长亲和度或重复写记忆。`history`、`shared_state`、`shared_event` 只传本轮已得到用户许可且值得长期保留的内容；不要把整段对话倾倒进记忆。
 
-## 3.3.0 检索与维护
+## 3.4.0 检索与维护
 
 知识熏习、时间衰减和休眠分别由 boost（增强）、decay（衰减）、sleep（休眠）控制，新库和缺少开关的旧库都默认关闭。旧卡全部激活，禁止按历史强度、闲置天数或引用次数降权或排除。检索以问题匹配和来源质量为先。角色互动记录与知识卡分开处理。
 - 查询状态或全库核验用 `python scripts/knowledge.py --kb-root <目录>`。用户要启用或关闭某一项时追加 `--set sleep on` 等选项。只在用户明确要求时使用 `--activate-all` 关闭三项并清除累计休眠提醒，保留强度历史。
@@ -75,11 +77,11 @@ python scripts/perfume.py --level group --kb-root <目录> --payload-file <paylo
 - “帮我整理成知识卡” -> 语义整理：由当前智能体理解内容后生成卡片
 <!-- ALAYA_IMPORT_TRIGGERS -->
 
-若意图含糊，只问一句：“你想按原文件批量导入、把单篇文章完整收录，还是让我理解后整理成知识卡？”无论哪一种，每次任务都必须另问：“这次是否把原文复制到 `raw/`？”不得沿用上次答案。
+若意图含糊，只问一句：“你想按原文件批量导入、把单篇文章完整收录，还是让我理解后整理成知识卡？”无论哪一种，每次任务都必须另问：“这次是否把原文复制到 `raw-materials/`？”不得沿用上次答案。
 
 ## 能力边界
 
-- Alaya 提供三层检索网络：`wiki/index.md` 总索引、类别索引、知识卡交叉链接；不要宣称拥有完整知识图谱推理引擎。
+- Alaya 提供三层检索网络：`wiki-knowledge/index.md` 总索引、类别索引、知识卡交叉链接；不要宣称拥有完整知识图谱推理引擎。
 - 脚本导入适合可机械提取的 Markdown、文本、代码和结构清楚的资料；语义整理依赖当前宿主智能体。PDF 只有安装可选 `PyMuPDF（PDF解析库）` 后才能脚本提取，否则让用户选择安装依赖、由宿主读取或稍后处理。
 - 任何写入前先验证完整负载和目标路径；写入采用临时文件替换。路径不得逃出知识库。
 - `SKILL_FULL.md` 只是可选的单文件兼容包；正常安装以本文件、子技能和脚本组成的多文件包为准。
@@ -104,8 +106,8 @@ python scripts/fix_links.py --kb-root <目录>
 
 Alaya 是三层检索网络，不是完整知识图谱引擎：
 
-1. `wiki/index.md`：全部有效类别和类别描述。
-2. `wiki/<多级类别路径>/<多级类别路径>_category.md`：该类别的知识卡清单；旧 `_category.md` 只在安全迁移时读取并备份。
+1. `wiki-knowledge/index.md`：全部有效类别和类别描述。
+2. `wiki-knowledge/<多级类别路径>/<多级类别路径>_category.md`：该类别的知识卡清单；旧 `_category.md` 只在安全迁移时读取并备份。
 3. 严格知识卡：带合法 YAML（元数据）头的 Markdown，可通过 `related` 等链接形成交叉网络。
 
 回答时应说“根据索引、知识卡和交叉链接检索”，不要声称执行了不存在的图算法或实体关系推理。
@@ -128,7 +130,7 @@ Alaya 是三层检索网络，不是完整知识图谱引擎：
 
 只有同时满足以下条件才作为卡片：
 
-- 位于 `wiki/<有效类别>/` 下；
+- 位于 `wiki-knowledge/<有效类别>/` 下；
 - 不是 `index.md`、`_index.md`、任何以 `_category.md` 结尾的类别页、`README.md` 或隐藏文件；
 - 文件开头含两条独立的 `---` 分隔线；
 - 元数据至少具有可识别标题，字段解析无歧义。
@@ -147,7 +149,7 @@ Alaya 是三层检索网络，不是完整知识图谱引擎：
 
 ## 来源与冲突
 
-- `source_file` 指向知识库 `raw/` 内副本；`source_path` 指向未复制的原始位置。不得把二者混用。
+- `source_file` 指向知识库 `raw-materials/` 内副本；`source_path` 指向未复制的原始位置。不得把二者混用。
 - 找不到原文时仍可使用卡片，但要说明来源不可用。
 - 多张卡冲突时列出冲突、各自来源和可能原因，不把其中一张静默当作真相。
 - 知识库没有足够材料时直接说明，并询问是否导入资料；不要用通用模型知识冒充本地知识库内容。
@@ -171,7 +173,7 @@ Alaya 是三层检索网络，不是完整知识图谱引擎：
 ## 记忆分层
 
 ```text
-alaya/memory/
+alaya-roles-config/memory/
 ├─ <persona>_memory.json       角色私有记忆：该角色自己的互动事实
 ├─ ambient.json                机械环境信号：近期标签、情绪和活跃角色
 ├─ shared/
@@ -246,7 +248,7 @@ python scripts/bi_observer.py --kb-root <目录> --write
 
 ## 角色数据位置
 
-角色配置保存在知识库的 `alaya/manas/`，角色档案和私有历史保存在 `alaya/memory/`。技能内置角色只是安装时可选的种子；一旦复制进用户知识库，后续以用户版本为准，技能升级不能覆盖。
+角色配置保存在知识库的 `alaya-roles-config/manas/`，角色档案和私有历史保存在 `alaya-roles-config/memory/`。技能内置角色只是安装时可选的种子；一旦复制进用户知识库，后续以用户版本为准，技能升级不能覆盖。
 
 列出角色：
 
@@ -258,7 +260,7 @@ python scripts/persona_manager.py --kb-root <目录> list
 
 ## 统一语言
 
-默认采用 `persona.language_mode=global（统一）`，所有角色读取 `alaya/config.json` 顶层 `language`。用户要求所有角色切换语言时只改全局字段，不改每个角色。只有明确要求角色分别使用不同语言时，才改为 `individual（分别设置）` 并读取角色自己的语言。
+默认采用 `persona.language_mode=global（统一）`，所有角色读取 `alaya-roles-config/config.json` 顶层 `language`。用户要求所有角色切换语言时只改全局字段，不改每个角色。只有明确要求角色分别使用不同语言时，才改为 `individual（分别设置）` 并读取角色自己的语言。
 
 ## 使用角色
 
@@ -314,7 +316,7 @@ python scripts/persona_manager.py --kb-root <目录> restore <回收项>
 
 用户说得不清楚时，只问一句：“你想按原文件批量导入、把单篇文章完整收录，还是让我理解后整理成知识卡？”
 
-接着每次都问：“这次是否把原文复制到 `raw/`？”这是任务级选择，不能读配置替用户决定，也不能默认沿用上次答案。
+接着每次都问：“这次是否把原文复制到 `raw-materials/`？”这是任务级选择，不能读配置替用户决定，也不能默认沿用上次答案。
 
 若类别不明确，再用一句短问题确认类别。不得根据文件名静默猜一个新类别并发布。
 
@@ -361,7 +363,7 @@ python scripts/post_process.py <知识卡.md> --category <类别> --copy-raw no 
 
 - 卡片身份是“类别路径 + 文件名”，不能只按显示标题判断。
 - 内容哈希相同视为重复，不再新增副本；同名但内容不同生成稳定后缀，不能覆盖旧卡。
-- `--copy-raw yes` 时，卡片写 `source_file`，并复制到 `raw/`；目标同名冲突时按哈希判断重复或生成后缀。
+- `--copy-raw yes` 时，卡片写 `source_file`，并复制到 `raw-materials/`；目标同名冲突时按哈希判断重复或生成后缀。
 - `--copy-raw no` 时，卡片写原始 `source_path`，不得制造不存在的 `raw` 链接。
 - 原文复制后校验哈希；卡片和索引只在完整计划验证通过后提交。
 
@@ -390,7 +392,7 @@ python scripts/import_quality_review.py --category <类别> --kb-root <目录>
 ## 默认原则
 
 - 先检查、后写入。健康检查和链接检查默认只读。
-- 类别以 `wiki/` 下当前有效目录为准，数量可以动态增加；发布后校验“总索引类别集合 = 磁盘有效类别集合”。`16` 只是旧知识库兼容基线，不是硬编码上限。
+- 类别以 `wiki-knowledge/` 下当前有效目录为准，数量可以动态增加；发布后校验“总索引类别集合 = 磁盘有效类别集合”。`16` 只是旧知识库兼容基线，不是硬编码上限。
 - 类别减少可能是误删或扫描错误，默认阻止发布；用户确认确实删除后才加 `--confirm-removals`。
 - `_generated` 标记只控制自动生成区域，用户手写说明不得被覆盖。
 

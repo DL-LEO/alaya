@@ -252,7 +252,7 @@ def observe_system(paths, config):
     index = paths["wiki"] / "index.md"
     if not index.exists():
         values.append(observation(
-            "system_maintenance", "missing_index", "wiki/index.md",
+            "system_maintenance", "missing_index", paths["wiki"].name + "/index.md",
             "The total knowledge index is missing.", severity="high", action="Build the index.",
         ))
     last = _parse_date(read_json(paths["config"], default={}).get("last_xunxi_time"))

@@ -35,6 +35,25 @@ class Release(unittest.TestCase):
     def cfg(self):
         return load_effective_config(self.root)
 
+    def test_layout(self):
+        from lib.runtime import resolve_kb_root
+        from lib.link_utils import build_link_index, resolve_link
+        self.assertEqual([self.p[k].name for k in ("alaya","wiki","raw")],
+                         ["alaya-roles-config","wiki-knowledge","raw-materials"])
+        self.assertEqual(resolve_kb_root(self.root),self.root.resolve())
+        idx=build_link_index(self.w)
+        for prefix in ("wiki/","wiki-knowledge/"):
+            key=prefix+"人物/学者/示例/old"
+            self.assertEqual(resolve_link(idx,self.card,key)["status"],"ok")
+        with self.assertRaises(AlayaError): category_path(self.w,"raw-materials")
+        legacy=self.root/"legacy"
+        (legacy/"alaya").mkdir(parents=True)
+        (legacy/"alaya/config.json").write_text("{}")
+        self.assertEqual(knowledge_paths(legacy)["wiki"],legacy/"wiki")
+        self.assertEqual(resolve_kb_root(legacy),legacy.resolve())
+        (legacy/"raw-materials").mkdir()
+        with self.assertRaises(AlayaError): knowledge_paths(legacy)
+
     def test_default_and_all_active(self):
         before = self.card.read_bytes()
         k = self.cfg()["knowledge"]

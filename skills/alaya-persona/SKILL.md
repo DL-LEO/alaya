@@ -7,7 +7,7 @@ description: 使用和管理 Alaya 多角色，包括选择、创建、复制、
 
 ## 角色数据位置
 
-角色配置保存在知识库的 `alaya/manas/`，角色档案和私有历史保存在 `alaya/memory/`。技能内置角色只是安装时可选的种子；一旦复制进用户知识库，后续以用户版本为准，技能升级不能覆盖。
+角色配置保存在知识库的 `alaya-roles-config/manas/`，角色档案和私有历史保存在 `alaya-roles-config/memory/`。技能内置角色只是安装时可选的种子；一旦复制进用户知识库，后续以用户版本为准，技能升级不能覆盖。
 
 列出角色：
 
@@ -19,7 +19,7 @@ python scripts/persona_manager.py --kb-root <目录> list
 
 ## 统一语言
 
-默认采用 `persona.language_mode=global（统一）`，所有角色读取 `alaya/config.json` 顶层 `language`。用户要求所有角色切换语言时只改全局字段，不改每个角色。只有明确要求角色分别使用不同语言时，才改为 `individual（分别设置）` 并读取角色自己的语言。
+默认采用 `persona.language_mode=global（统一）`，所有角色读取 `alaya-roles-config/config.json` 顶层 `language`。用户要求所有角色切换语言时只改全局字段，不改每个角色。只有明确要求角色分别使用不同语言时，才改为 `individual（分别设置）` 并读取角色自己的语言。
 
 ## 使用角色
 

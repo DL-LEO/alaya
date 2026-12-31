@@ -10,7 +10,7 @@ description: 管理 Alaya 的角色私有记忆、跨角色共享记忆、用户
 ## 记忆分层
 
 ```text
-alaya/memory/
+alaya-roles-config/memory/
 ├─ <persona>_memory.json       角色私有记忆：该角色自己的互动事实
 ├─ ambient.json                机械环境信号：近期标签、情绪和活跃角色
 ├─ shared/

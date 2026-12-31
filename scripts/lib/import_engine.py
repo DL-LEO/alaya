@@ -31,7 +31,7 @@ SUPPORTED = {"markdown", "text", "pdf"}
 def check_knowledge_source(root, source):
     from lib.runtime import is_within
     path = Path(source).expanduser().resolve()
-    for base in (root, root/"raw", root/"wiki"):
+    for base in (root, root/"raw", root/"wiki", root/"raw-materials", root/"wiki-knowledge"):
         reserved = base/"personal-memory"
         if is_within(path, reserved) or (path.is_dir() and reserved.exists() and is_within(reserved, path)):
             raise AlayaError("Personal memory cannot be used as a knowledge source")

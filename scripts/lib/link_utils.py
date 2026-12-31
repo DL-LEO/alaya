@@ -63,8 +63,8 @@ def resolve_link(index, source_path, raw):
         return {"status": "ok", "raw": raw, "target": target, "resolved": actual, "replacement": raw}
     if normalized.lower().endswith(".md"):
         normalized = normalized[:-3]
-    if normalized.casefold().startswith("wiki/"):
-        normalized = normalized[5:]
+    if normalized.casefold().startswith(("wiki/", "wiki-knowledge/")):
+        normalized = normalized.split("/", 1)[1]
 
     candidates = []
     alias_match = False
